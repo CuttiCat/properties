@@ -45,6 +45,7 @@ setProperty(user, ["address", "zip"], "10001", { createMissing: true })
 
 // Перечисление путей
 enumProperties(user) // [["name"], ["age"], ["address", "city"], ["address", "zip"]]
+enumProperties(user, { withValues: true }) // [[["name"], "John"], [["age"], 30], ...]
 
 // Разница между объектами
 calculatePropertiesDiff({ a: 1 }, { a: 2, b: 3 })
@@ -61,7 +62,7 @@ parsePropertyPath("items[0].id") // ["items", 0, "id"]
 
 - `getProperty(object, path, throwOnMissing?)` — получает значение по пути; при отсутствии возвращает `undefined` или выбрасывает
 - `setProperty(object, path, value, options?)` — устанавливает значение по пути; мутирует объект
-- `enumProperties(object, basePath?)` — перечисляет пути ко всем конечным свойствам
+- `enumProperties(object, options?)` — перечисляет пути ко всем конечным свойствам; опции: `basePath`, `withValues`
 - `calculatePropertiesDiff(oldObject, newObject)` — вычисляет разницу (added, removed, changed, unchanged)
 - `propertyPathToString(path)` — преобразует путь в строку (`user.profile.name`, `items[0]`)
 - `parsePropertyPath(path)` — парсит строку пути в массив ключей
@@ -71,6 +72,8 @@ parsePropertyPath("items[0].id") // ["items", 0, "id"]
 - `PropertyPath` — путь к свойству (массив ключей: `(keyof any)[]`)
 - `Property<T, Path>` — извлекает тип свойства по пути в объекте
 - `SetPropertyOptions` — опции `setProperty` (`createMissing?`, `ignoreNonObjects?`)
+- `EnumPropertiesOptions` — опции `enumProperties` (`basePath?`, `withValues?`)
+- `EnumPropertiesResult` — результат `enumProperties` (пути или кортежи `[путь, значение]`)
 - `PropertiesDiff` — результат `calculatePropertiesDiff` (`added`, `removed`, `changed`, `unchanged`)
 
 ## Документация
