@@ -82,7 +82,7 @@ parsePropertyPath("items[0].id") // ["items", 0, "id"]
 
 - [Структура проекта](documents/STRUCTURE.md)
 - [Скрипты](documents/SCRIPTS.md)
-- [Руководство по стилю](documents/STYLE_GUIDE.md) — при использовании в других проектах MoonTalk
+- [Руководство по стилю](documents/STYLE_GUIDE.md)
 
 Полная документация API доступна в JSDoc-комментариях. Используйте автодополнение IDE для просмотра.
 
