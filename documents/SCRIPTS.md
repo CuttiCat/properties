@@ -1,4 +1,4 @@
-# Скрипты @moontalk/properties
+# Скрипты @cutticat/properties
 
 > Документация по скриптам [`package.json`](../package.json) библиотеки работы со свойствами объектов
 

@@ -1,6 +1,6 @@
-# @moontalk/properties
+# @cutticat/properties
 
-Библиотека для работы со свойствами объектов по путям в проекте MoonTalk.
+Библиотека для работы со свойствами объектов по путям в проекте CuttiCat.
 
 ## Содержание
 
@@ -13,12 +13,12 @@
 
 ## Обзор
 
-Библиотека предоставляет функции для получения, установки, перечисления и сравнения свойств объектов по путям (массивам ключей). Поддерживает вложенные объекты и массивы. Использует типы из `@moontalk/types`.
+Библиотека предоставляет функции для получения, установки, перечисления и сравнения свойств объектов по путям (массивам ключей). Поддерживает вложенные объекты и массивы. Использует типы из `@cutticat/types`.
 
 ## Установка
 
 ```bash
-pnpm i @moontalk/properties
+pnpm i @cutticat/properties
 ```
 
 ## Быстрый старт
@@ -31,7 +31,7 @@ import {
   calculatePropertiesDiff,
   propertyPathToString,
   parsePropertyPath,
-} from "@moontalk/properties"
+} from "@cutticat/properties"
 
 const user = { name: "John", address: { city: "NYC" } }
 
