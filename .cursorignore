@@ -1,7 +1,7 @@
-# Dependencies (не нужны для работы IDE)
+# Dependencies (not needed for IDE)
 **/node_modules/
 
-# Build outputs (не нужны, так как это результат сборки)
+# Build outputs (generated artifacts)
 dist/
 out/
 build/

@@ -1,14 +1,14 @@
 import type { PropertyPath } from "@/types/PropertyPath.js"
 
 /**
- * Преобразует массив пути к свойству в строковое представление.
+ * Converts a property path array to a string representation.
  *
- * Форматирует путь с точечной нотацией для валидных идентификаторов JavaScript
- * и скобочной нотацией для числовых ключей, символов или невалидных идентификаторов.
+ * Formats the path with dot notation for valid JavaScript identifiers
+ * and bracket notation for numeric keys, symbols, or invalid identifiers.
  *
- * @param path — путь к свойству для преобразования в строку
+ * @param path — property path to convert to a string
  *
- * @returns Строковое представление пути (например, "user.profile.name" или "items[0].id")
+ * @returns String representation of the path (e.g. "user.profile.name" or "items[0].id")
  *
  * @example
  * ```ts

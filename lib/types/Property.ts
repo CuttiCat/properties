@@ -1,13 +1,13 @@
 import type { PropertyPath } from "./PropertyPath.js"
 
 /**
- * Извлекает тип свойства по заданному пути в объекте.
+ * Extracts the property type at the given path in an object.
  *
- * Рекурсивный условный тип, обходящий структуру объекта по пути
- * и возвращающий тип конечного свойства.
+ * Recursive conditional type that traverses the object structure along the path
+ * and returns the type of the leaf property.
  *
- * @template T — тип объекта для извлечения свойства
- * @template Path — путь к свойству (массив ключей)
+ * @template T — type of the object to extract the property from
+ * @template Path — property path (array of keys)
  *
  * @example
  * ```ts

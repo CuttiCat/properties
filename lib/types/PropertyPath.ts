@@ -1,8 +1,8 @@
 /**
- * Путь к свойству в объекте.
+ * Property path in an object.
  *
- * Представляет последовательность ключей для навигации по вложенным свойствам.
- * Каждый элемент массива — строковый, числовой или символьный ключ.
+ * Represents a sequence of keys for navigating nested properties.
+ * Each array element is a string, numeric, or symbol key.
  *
  * @example
  * ```ts

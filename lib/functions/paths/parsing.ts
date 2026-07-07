@@ -57,14 +57,14 @@ type Expecting =
   | typeof whitespacePatternName
 
 /**
- * Парсит строку пути к свойству в массив ключей.
+ * Parses a property path string into an array of keys.
  *
- * Поддерживает точечную нотацию для валидных идентификаторов JavaScript
- * и скобочную нотацию для числовых ключей или невалидных идентификаторов.
+ * Supports dot notation for valid JavaScript identifiers
+ * and bracket notation for numeric keys or invalid identifiers.
  *
- * @param path — строка пути к свойству
+ * @param path — property path string
  *
- * @returns Массив ключей, представляющий путь
+ * @returns Array of keys representing the path
  *
  * @example
  * ```ts

@@ -1,27 +1,27 @@
 # @cutticat/properties
 
-Библиотека для работы со свойствами объектов по путям в проекте CuttiCat.
+Library for working with object properties by paths.
 
-## Содержание
+## Contents
 
-- [Обзор](#обзор)
-- [Установка](#установка)
-- [Быстрый старт](#быстрый-старт)
+- [Overview](#overview)
+- [Installation](#installation)
+- [Quick start](#quick-start)
 - [API](#api)
-- [Документация](#документация)
-- [Требования](#требования)
+- [Documentation](#documentation)
+- [Requirements](#requirements)
 
-## Обзор
+## Overview
 
-Библиотека предоставляет функции для получения, установки, перечисления и сравнения свойств объектов по путям (массивам ключей). Поддерживает вложенные объекты и массивы. Использует типы из `@cutticat/types`.
+The library provides functions for getting, setting, enumerating, and comparing object properties by paths (arrays of keys). Supports nested objects and arrays. Uses types from `@cutticat/types`.
 
-## Установка
+## Installation
 
 ```bash
 pnpm i @cutticat/properties
 ```
 
-## Быстрый старт
+## Quick start
 
 ```typescript
 import {
@@ -35,58 +35,59 @@ import {
 
 const user = { name: "John", address: { city: "NYC" } }
 
-// Получение
+// Get
 getProperty(user, ["name"]) // "John"
 getProperty(user, ["address", "city"]) // "NYC"
 
-// Установка
+// Set
 setProperty(user, ["age"], 30, { createMissing: true })
 setProperty(user, ["address", "zip"], "10001", { createMissing: true })
 
-// Перечисление путей
+// Enumerate paths
 enumProperties(user) // [["name"], ["age"], ["address", "city"], ["address", "zip"]]
 enumProperties(user, { withValues: true }) // [[["name"], "John"], [["age"], 30], ...]
 
-// Разница между объектами
+// Diff between objects
 calculatePropertiesDiff({ a: 1 }, { a: 2, b: 3 })
 // { added: [["b"]], removed: [], changed: [["a"]], unchanged: [] }
 
-// Пути: строка ↔ массив
+// Paths: string ↔ array
 propertyPathToString(["user", "profile", "name"]) // "user.profile.name"
 parsePropertyPath("items[0].id") // ["items", 0, "id"]
 ```
 
 ## API
 
-### Функции
+### Functions
 
-- `getProperty(object, path, throwOnMissing?)` — получает значение по пути; при отсутствии возвращает `undefined` или выбрасывает
-- `setProperty(object, path, value, options?)` — устанавливает значение по пути; мутирует объект
-- `enumProperties(object, options?)` — перечисляет пути ко всем конечным свойствам; опции: `basePath`, `withValues`
-- `calculatePropertiesDiff(oldObject, newObject)` — вычисляет разницу (added, removed, changed, unchanged)
-- `propertyPathToString(path)` — преобразует путь в строку (`user.profile.name`, `items[0]`)
-- `parsePropertyPath(path)` — парсит строку пути в массив ключей
+- `getProperty(object, path, throwOnMissing?)` — gets a value by path; returns `undefined` or throws when missing
+- `setProperty(object, path, value, options?)` — sets a value by path; mutates the object
+- `enumProperties(object, options?)` — enumerates paths to all leaf properties; options: `basePath`, `withValues`
+- `calculatePropertiesDiff(oldObject, newObject)` — computes the diff (added, removed, changed, unchanged)
+- `propertyPathToString(path)` — converts a path to a string (`user.profile.name`, `items[0]`)
+- `parsePropertyPath(path)` — parses a path string into an array of keys
 
-### Типы
+### Types
 
-- `PropertyPath` — путь к свойству (массив ключей: `(keyof any)[]`)
-- `Property<T, Path>` — извлекает тип свойства по пути в объекте
-- `SetPropertyOptions` — опции `setProperty` (`createMissing?`, `ignoreNonObjects?`)
-- `EnumPropertiesOptions` — опции `enumProperties` (`basePath?`, `withValues?`)
-- `EnumPropertiesResult` — результат `enumProperties` (пути или кортежи `[путь, значение]`)
-- `PropertiesDiff` — результат `calculatePropertiesDiff` (`added`, `removed`, `changed`, `unchanged`)
+- `PropertyPath` — property path (array of keys: `(keyof any)[]`)
+- `Property<T, Path>` — extracts the property type at a path in an object
+- `SetPropertyOptions` — `setProperty` options (`createMissing?`, `ignoreNonObjects?`)
+- `EnumPropertiesOptions` — `enumProperties` options (`basePath?`, `withValues?`)
+- `EnumPropertiesResult` — `enumProperties` result (paths or `[path, value]` tuples)
+- `PropertiesDiff` — `calculatePropertiesDiff` result (`added`, `removed`, `changed`, `unchanged`)
 
-## Документация
+## Documentation
 
-Подробная документация:
+See also:
 
-- [Структура проекта](documents/STRUCTURE.md)
-- [Скрипты](documents/SCRIPTS.md)
-- [Руководство по стилю](documents/STYLE_GUIDE.md)
+- [Project structure](documents/STRUCTURE.md)
+- [Scripts](documents/SCRIPTS.md)
+- [Style guide](documents/STYLE_GUIDE.md)
+- [Contributing](documents/CONTRIBUTING.md)
 
-Полная документация API доступна в JSDoc-комментариях. Используйте автодополнение IDE для просмотра.
+Full API documentation is available in JSDoc comments. Use your IDE autocomplete to browse it.
 
-## Требования
+## Requirements
 
 - Node.js >= 22.0.0
 - pnpm >= 10.17.0

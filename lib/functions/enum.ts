@@ -2,21 +2,21 @@ import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
 import type { PropertyPath } from "@/types/index.js"
 
 /**
- * Опции для перечисления свойств объекта.
+ * Options for enumerating object properties.
  *
- * @template WithValues — если `true`, возвращаются пути вместе со значениями
+ * @template WithValues — when `true`, paths are returned together with values
  */
 export type EnumPropertiesOptions<WithValues = false> = FullyUndefinable<{
-  /** Базовый путь для начала перечисления (обычно пустой массив `[]`) */
+  /** Base path to start enumeration from (usually an empty array `[]`) */
   basePath: PropertyPath
-  /** Если `true`, возвращает кортежи `[путь, значение]` вместо только путей */
+  /** When `true`, returns `[path, value]` tuples instead of paths only */
   withValues: WithValues
 }>
 
 /**
- * Результат перечисления свойств в зависимости от опции `withValues`.
+ * Result of property enumeration depending on the `withValues` option.
  *
- * @template WithValues — определяет формат возвращаемых данных
+ * @template WithValues — determines the format of returned data
  */
 export type EnumPropertiesResult<WithValues = false> = WithValues extends true
   ? [PropertyPath, unknown][]
@@ -25,21 +25,21 @@ export type EnumPropertiesResult<WithValues = false> = WithValues extends true
     : [PropertyPath, unknown][] | PropertyPath[]
 
 /**
- * Рекурсивно перечисляет все конечные свойства объекта и возвращает массив путей к ним.
+ * Recursively enumerates all leaf properties of an object and returns an array of paths to them.
  *
- * Обходит объект рекурсивно и возвращает пути только к конечным свойствам (примитивам),
- * пропуская промежуточные объекты. Пути представлены массивами ключей от базового пути.
+ * Traverses the object recursively and returns paths only to leaf properties (primitives),
+ * skipping intermediate objects. Paths are represented as arrays of keys from the base path.
  *
- * Поддерживает:
- * - строковые и symbol keys (через Object.entries + Object.getOwnPropertySymbols);
- * - циклические ссылки — ветки с циклами пропускаются, stack overflow не возникает.
+ * Supports:
+ * - string and symbol keys (via Object.entries + Object.getOwnPropertySymbols);
+ * - circular references — branches with cycles are skipped, no stack overflow occurs.
  *
- * @template WithValues — если `true`, возвращаются кортежи `[путь, значение]`
+ * @template WithValues — when `true`, returns `[path, value]` tuples
  *
- * @param object — объект для перечисления свойств
- * @param options — опции перечисления (basePath, withValues)
+ * @param object — object to enumerate properties from
+ * @param options — enumeration options (basePath, withValues)
  *
- * @returns Массив путей или кортежей `[путь, значение]` в зависимости от `withValues`
+ * @returns An array of paths or `[path, value]` tuples depending on `withValues`
  *
  * @example
  * ```ts

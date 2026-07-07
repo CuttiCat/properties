@@ -248,14 +248,14 @@ test("getProperty: should handle empty string keys", () => {
 
 test("getProperty: should handle keys with unicode characters", () => {
   const obj: any = {
-    ключ: "value",
+    key: "value",
     "🔑": "emoji-key",
     nested: {
       中文: "chinese",
     },
   }
 
-  assert.strictEqual(getProperty(obj, ["ключ"]), "value")
+  assert.strictEqual(getProperty(obj, ["key"]), "value")
   assert.strictEqual(getProperty(obj, ["🔑"]), "emoji-key")
   assert.strictEqual(getProperty(obj, ["nested", "中文"]), "chinese")
 })

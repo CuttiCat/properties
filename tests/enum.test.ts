@@ -125,14 +125,14 @@ test("enumProperties: should handle empty string keys", () => {
 
 test("enumProperties: should handle unicode keys", () => {
   const obj = {
-    ключ: "value",
+    key: "value",
     "🔑": "emoji-key",
     nested: {
       中文: "chinese",
     },
   }
   const result = enumProperties(obj)
-  assert.deepStrictEqual(result, [["ключ"], ["🔑"], ["nested", "中文"]])
+  assert.deepStrictEqual(result, [["key"], ["🔑"], ["nested", "中文"]])
 })
 
 test("enumProperties: should handle Date objects", () => {
@@ -251,7 +251,7 @@ test("enumProperties: should handle circular references", () => {
   obj.self = obj
 
   const result = enumProperties(obj)
-  // Циклическая ветка пропускается, остаются только конечные свойства
+  // The cyclic branch is skipped; only leaf properties remain
   assert.deepStrictEqual(result, [["name"]])
 })
 

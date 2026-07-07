@@ -2,24 +2,24 @@ import type { Property, PropertyPath } from "@/types/index.js"
 import { propertyPathToString } from "./paths/to-string.js"
 
 /**
- * Получает значение свойства объекта по пути.
+ * Gets an object property value by path.
  *
- * Обходит структуру объекта по заданному пути и возвращает значение в конце пути.
- * Если путь не существует или промежуточное свойство null/undefined или не объект,
- * возвращает `undefined` (если `throwOnMissing` не `true`).
+ * Traverses the object structure along the given path and returns the value at the end.
+ * If the path does not exist or an intermediate property is null/undefined or not an object,
+ * returns `undefined` (unless `throwOnMissing` is `true`).
  *
- * @template ObjectType — тип объекта для извлечения свойства
- * @template PathType — путь к свойству (массив ключей)
- * @template ThrowsOnMissing — выбрасывать ли ошибку при отсутствии свойства
+ * @template ObjectType — type of the object to extract the property from
+ * @template PathType — property path (array of keys)
+ * @template ThrowsOnMissing — whether to throw when the property is missing
  *
- * @param object — объект для извлечения свойства
- * @param path — путь к свойству (массив ключей)
- * @param throwOnMissing — если `true`, выбрасывает ошибку при отсутствии или невалидности свойства.
- *                         Если `false` (по умолчанию), возвращает `undefined`.
+ * @param object — object to extract the property from
+ * @param path — property path (array of keys)
+ * @param throwOnMissing — when `true`, throws on missing or invalid properties.
+ *                         When `false` (default), returns `undefined`.
  *
- * @returns Значение свойства по пути или `undefined` при отсутствии (если `throwOnMissing` не `true`)
+ * @returns The property value at the path or `undefined` when missing (unless `throwOnMissing` is `true`)
  *
- * @throws {Error} Если `throwOnMissing` равен `true` и путь отсутствует или невалиден
+ * @throws {Error} When `throwOnMissing` is `true` and the path is missing or invalid
  *
  * @example
  * ```ts

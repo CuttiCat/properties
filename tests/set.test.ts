@@ -247,11 +247,11 @@ test("setProperty: should handle empty string keys", () => {
 
 test("setProperty: should handle keys with unicode characters", () => {
   const obj: any = {}
-  setProperty(obj, ["ключ"], "value", { createMissing: true })
+  setProperty(obj, ["key"], "value", { createMissing: true })
   setProperty(obj, ["🔑"], "emoji-key", { createMissing: true })
   setProperty(obj, ["nested", "中文"], "chinese", { createMissing: true })
 
-  assert.strictEqual(obj.ключ, "value")
+  assert.strictEqual(obj.key, "value")
   assert.strictEqual(obj["🔑"], "emoji-key")
   assert.strictEqual(obj.nested.中文, "chinese")
 })

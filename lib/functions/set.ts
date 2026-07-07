@@ -5,24 +5,24 @@ import type { Property, PropertyPath } from "@/types/index.js"
 import { propertyPathToString } from "./paths/to-string.js"
 
 /**
- * Опции для функции `setProperty`.
+ * Options for the `setProperty` function.
  *
- * @property createMissing — если `true`, создаёт промежуточные объекты/массивы при отсутствии.
- *                           Если `false` (по умолчанию), выбрасывает ошибку при отсутствии промежуточных свойств.
- * @property ignoreNonObjects — если `true`, позволяет перезаписывать примитивы объектами/массивами.
- *                              Если `false` (по умолчанию), выбрасывает ошибку при установке свойств на не-объекты.
+ * @property createMissing — when `true`, creates intermediate objects/arrays when missing.
+ *                           When `false` (default), throws if intermediate properties are missing.
+ * @property ignoreNonObjects — when `true`, allows overwriting primitives with objects/arrays.
+ *                              When `false` (default), throws when setting properties on non-objects.
  */
 export type SetPropertyOptions = FullyUndefinable<{
   /**
-   * Если `true`, создаёт промежуточные объекты/массивы при отсутствии.
-   * Если `false` (по умолчанию), выбрасывает ошибку при отсутствии промежуточных свойств.
+   * When `true`, creates intermediate objects/arrays when missing.
+   * When `false` (default), throws if intermediate properties are missing.
    *
    * @default false
    */
   createMissing: boolean
   /**
-   * Если `true`, позволяет перезаписывать примитивы объектами/массивами.
-   * Если `false` (по умолчанию), выбрасывает ошибку при установке свойств на не-объекты.
+   * When `true`, allows overwriting primitives with objects/arrays.
+   * When `false` (default), throws when setting properties on non-objects.
    *
    * @default false
    */
@@ -30,25 +30,25 @@ export type SetPropertyOptions = FullyUndefinable<{
 }>
 
 /**
- * Устанавливает значение свойства в объекте по пути.
+ * Sets a property value on an object by path.
  *
- * Обходит структуру объекта по пути и устанавливает значение в конце пути.
- * Создаёт промежуточные объекты/массивы при отсутствии (в зависимости от опций).
- * Мутирует исходный объект.
+ * Traverses the object structure along the path and sets the value at the end.
+ * Creates intermediate objects/arrays when missing (depending on options).
+ * Mutates the original object.
  *
- * @template ObjectType — тип объекта для установки свойства
- * @template PathType — путь к свойству (массив ключей)
- * @template ValueType — тип устанавливаемого значения
+ * @template ObjectType — type of the object to set the property on
+ * @template PathType — property path (array of keys)
+ * @template ValueType — type of the value to set
  *
- * @param object — объект для установки свойства (будет изменён)
- * @param path — путь к свойству (массив ключей)
- * @param value — значение для установки по пути
- * @param options — опции конфигурации
+ * @param object — object to set the property on (will be mutated)
+ * @param path — property path (array of keys)
+ * @param value — value to set at the path
+ * @param options — configuration options
  *
- * @returns Объект с установленным свойством (тот же ссылочный объект)
+ * @returns The object with the property set (same reference)
  *
- * @throws {Error} Если `createMissing` равен `false` и промежуточное свойство отсутствует
- * @throws {Error} Если `ignoreNonObjects` равен `false` и устанавливается свойство на не-объект
+ * @throws {Error} When `createMissing` is `false` and an intermediate property is missing
+ * @throws {Error} When `ignoreNonObjects` is `false` and a property is set on a non-object
  *
  * @example
  * ```ts

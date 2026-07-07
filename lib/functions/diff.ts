@@ -3,37 +3,37 @@ import { enumProperties } from "./enum.js"
 import { getProperty } from "./get.js"
 
 /**
- * Результат сравнения свойств двух объектов.
+ * Result of comparing properties of two objects.
  *
- * Содержит массивы путей к свойствам, сгруппированные по типу изменения.
+ * Contains arrays of property paths grouped by change type.
  */
 export type PropertiesDiff = {
-  /** Пути к свойствам, добавленным в новом объекте */
+  /** Paths to properties added in the new object */
   added: PropertyPath[]
-  /** Пути к свойствам, удалённым из старого объекта */
+  /** Paths to properties removed from the old object */
   removed: PropertyPath[]
-  /** Пути к свойствам с изменёнными значениями */
+  /** Paths to properties with changed values */
   changed: PropertyPath[]
-  /** Пути к свойствам с неизменёнными значениями */
+  /** Paths to properties with unchanged values */
   unchanged: PropertyPath[]
 }
 
 /**
- * Вычисляет разницу между двумя объектами по сравнению их свойств по путям.
+ * Computes the difference between two objects by comparing their properties by path.
  *
- * Рекурсивно перечисляет все свойства обоих объектов и сравнивает их значения.
- * Результат содержит пути к свойствам в категориях:
- * - `added` — свойства только в новом объекте
- * - `removed` — свойства только в старом объекте
- * - `changed` — свойства в обоих объектах с разными значениями
- * - `unchanged` — свойства в обоих объектах с одинаковыми значениями
+ * Recursively enumerates all properties of both objects and compares their values.
+ * The result contains property paths in categories:
+ * - `added` — properties only in the new object
+ * - `removed` — properties only in the old object
+ * - `changed` — properties in both objects with different values
+ * - `unchanged` — properties in both objects with the same values
  *
- * Сравнение значений — строгое (`===`). Для объектов и массивов сравниваются ссылки, не содержимое.
+ * Value comparison is strict (`===`). For objects and arrays, references are compared, not contents.
  *
- * @param oldObject — старый объект для сравнения
- * @param newObject — новый объект для сравнения
+ * @param oldObject — old object to compare
+ * @param newObject — new object to compare
  *
- * @returns Объект с разницей между свойствами
+ * @returns Object with the property difference
  *
  * @example
  * ```ts

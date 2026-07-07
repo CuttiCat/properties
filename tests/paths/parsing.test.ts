@@ -208,13 +208,13 @@ test("parsePropertyPath: should throw error for dot after bracket without identi
 test("parsePropertyPath: should handle zero as numeric key", () => {
   assert.deepStrictEqual(parsePropertyPath("[0]"), [0])
   assert.deepStrictEqual(parsePropertyPath("items[0]"), ["items", 0])
-  // В JavaScript -0 и 0 технически разные значения, хотя -0 === 0 === true
-  // Парсер корректно парсит -0 как отрицательный ноль
+  // In JavaScript, -0 and 0 are technically different values, although -0 === 0 === true
+  // The parser correctly parses -0 as negative zero
   const result = parsePropertyPath("items[-0]")
   assert.strictEqual(result.length, 2)
   assert.strictEqual(result[0], "items")
   assert.strictEqual(result[1], -0)
-  assert.strictEqual(Object.is(result[1], -0), true) // Проверяем, что это именно -0
+  assert.strictEqual(Object.is(result[1], -0), true) // Verify this is specifically -0
 })
 
 test("parsePropertyPath: should handle very large negative numbers", () => {

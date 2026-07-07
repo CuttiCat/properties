@@ -352,14 +352,14 @@ test("calculatePropertiesDiff: should handle empty string keys", () => {
 })
 
 test("calculatePropertiesDiff: should handle unicode keys", () => {
-  const oldObj: any = { ключ: "old", "🔑": "value1" }
-  const newObj: any = { ключ: "new", "🔑": "value1" }
+  const oldObj: any = { key: "old", "🔑": "value1" }
+  const newObj: any = { key: "new", "🔑": "value1" }
 
   const diff = calculatePropertiesDiff(oldObj, newObj)
 
   assert.deepStrictEqual(diff.added, [])
   assert.deepStrictEqual(diff.removed, [])
-  assert.deepStrictEqual(diff.changed, [["ключ"]])
+  assert.deepStrictEqual(diff.changed, [["key"]])
   assert.deepStrictEqual(diff.unchanged, [["🔑"]])
 })
 
