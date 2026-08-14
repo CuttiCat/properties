@@ -13,7 +13,8 @@ Library for working with object properties by paths.
 
 ## Overview
 
-The library provides functions for getting, setting, enumerating, and comparing object properties by paths (arrays of keys). Supports nested objects and arrays. Uses types from `@cutticat/types`.
+The library provides functions for getting, setting, enumerating, and comparing object properties by
+paths (arrays of keys). Supports nested objects and arrays. Uses types from `@cutticat/types`.
 
 ## Installation
 
@@ -60,10 +61,13 @@ parsePropertyPath("items[0].id") // ["items", 0, "id"]
 
 ### Functions
 
-- `getProperty(object, path, throwOnMissing?)` — gets a value by path; returns `undefined` or throws when missing
+- `getProperty(object, path, throwOnMissing?)` — gets a value by path; returns `undefined` or throws
+  when missing
 - `setProperty(object, path, value, options?)` — sets a value by path; mutates the object
-- `enumProperties(object, options?)` — enumerates paths to all leaf properties; options: `basePath`, `withValues`
-- `calculatePropertiesDiff(oldObject, newObject)` — computes the diff (added, removed, changed, unchanged)
+- `enumProperties(object, options?)` — enumerates paths to all leaf properties; options: `basePath`,
+  `withValues`
+- `calculatePropertiesDiff(oldObject, newObject)` — computes the diff (added, removed, changed,
+  unchanged)
 - `propertyPathToString(path)` — converts a path to a string (`user.profile.name`, `items[0]`)
 - `parsePropertyPath(path)` — parses a path string into an array of keys
 
