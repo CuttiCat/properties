@@ -73,8 +73,7 @@ parsePropertyPath("items[0].id") // ["items", 0, "id"]
 
 ### Types
 
-- `PropertyPath` — property path (array of keys: `(keyof any)[]`)
-- `Property<T, Path>` — extracts the property type at a path in an object
+- `PropertyPath` / `Property<T, Path>` — re-exported from `@cutticat/types`
 - `SetPropertyOptions` — `setProperty` options (`createMissing?`, `ignoreNonObjects?`)
 - `EnumPropertiesOptions` — `enumProperties` options (`basePath?`, `withValues?`)
 - `EnumPropertiesResult` — `enumProperties` result (paths or `[path, value]` tuples)

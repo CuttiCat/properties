@@ -1,4 +1,4 @@
-import type { PropertyPath } from "@/types/index.js"
+import type { PropertyPath } from "@cutticat/types"
 import { enumProperties } from "./enum.js"
 import { getProperty } from "./get.js"
 

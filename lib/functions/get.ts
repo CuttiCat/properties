@@ -1,4 +1,4 @@
-import type { Property, PropertyPath } from "@/types/index.js"
+import type { Property, PropertyPath } from "@cutticat/types"
 import { propertyPathToString } from "./paths/to-string.js"
 
 /**

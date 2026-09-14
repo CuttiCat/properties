@@ -1,5 +1,4 @@
-import type { DeepReadonly, FullyUndefinable } from "@cutticat/types"
-import type { PropertyPath } from "@/types/index.js"
+import type { DeepReadonly, FullyUndefinable, PropertyPath } from "@cutticat/types"
 
 /**
  * Options for enumerating object properties.

@@ -1,4 +1,4 @@
-import type { PropertyPath } from "@/types/PropertyPath.js"
+import type { PropertyPath } from "@cutticat/types"
 
 /**
  * Converts a property path array to a string representation.

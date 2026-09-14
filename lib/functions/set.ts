@@ -1,7 +1,6 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Need any for dynamic property access */
 
-import type { FullyUndefinable } from "@cutticat/types"
-import type { Property, PropertyPath } from "@/types/index.js"
+import type { FullyUndefinable, Property, PropertyPath } from "@cutticat/types"
 import { propertyPathToString } from "./paths/to-string.js"
 
 /**

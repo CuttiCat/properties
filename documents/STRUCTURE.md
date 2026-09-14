@@ -17,7 +17,8 @@ formatting. Built as an ESM module via tsdown. Source in `lib/`, tests in `tests
 ## Root directory
 
 - `properties/`
-  - `lib/` — Library source code
+  - `lib/` — Library source code (`types.ts` re-exports `Property` / `PropertyPath` from
+    `@cutticat/types`)
   - `tests/` — Tests
   - `documents/` — Documentation (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
   - `dist/` — Build artifacts (generated)

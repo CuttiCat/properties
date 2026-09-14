@@ -40,7 +40,7 @@
     "postpack": "git checkout -- README.md"
   },
   "dependencies": {
-    "@cutticat/types": "^1.7.2"
+    "@cutticat/types": "^1.10.0"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
