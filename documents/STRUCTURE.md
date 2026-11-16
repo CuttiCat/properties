@@ -10,9 +10,8 @@
 
 ## Overview
 
-`@cutticat/properties` is a library for detecting contact type (email/phone), normalization, and
-formatting. Built as an ESM module via tsdown. Source in `lib/`, tests in `tests/`, artifacts in
-`dist/`.
+`@cutticat/properties` is a library for working with object properties by paths. Built as an ESM
+module via tsdown. Source in `lib/`, tests in `tests/`, artifacts in `dist/`.
 
 ## Root directory
 
