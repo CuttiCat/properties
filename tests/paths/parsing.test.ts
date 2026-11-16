@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { parsePropertyPath } from "@/functions/paths/parsing.js"
-import { propertyPathToString } from "@/functions/paths/to-string.js"
+import { parsePropertyPath } from "#/functions/paths/parsing.ts"
+import { propertyPathToString } from "#/functions/paths/to-string.ts"
 
 test("parsePropertyPath: should parse simple string path", () => {
   assert.deepStrictEqual(parsePropertyPath("name"), ["name"])

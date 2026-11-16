@@ -1,5 +1,5 @@
 import type { Property, PropertyPath } from "@cutticat/types"
-import { propertyPathToString } from "./paths/to-string.js"
+import { propertyPathToString } from "./paths/to-string.ts"
 
 /**
  * Gets an object property value by path.

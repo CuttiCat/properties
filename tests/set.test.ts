@@ -2,7 +2,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert"
-import { setProperty } from "@/functions/set.js"
+import { setProperty } from "#/functions/set.ts"
 
 test("setProperty: should set simple property", () => {
   const obj: any = { name: "John" }

@@ -2,7 +2,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert"
-import { getProperty } from "@/functions/get.js"
+import { getProperty } from "#/functions/get.ts"
 
 test("getProperty: should return property value for simple path", () => {
   const obj = { name: "John", age: 30 }

@@ -1,3 +1,3 @@
-export * from "./functions/index.js"
+export * from "./functions/index.ts"
 
-export * from "./types.js"
+export * from "./types.ts"

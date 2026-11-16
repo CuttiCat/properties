@@ -2,7 +2,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert"
-import { calculatePropertiesDiff } from "@/functions/diff.js"
+import { calculatePropertiesDiff } from "#/functions/diff.ts"
 
 test("calculatePropertiesDiff: should detect added properties", () => {
   const oldObj = { name: "John", age: 30 }

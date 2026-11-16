@@ -1,6 +1,6 @@
 import type { PropertyPath } from "@cutticat/types"
-import { enumProperties } from "./enum.js"
-import { getProperty } from "./get.js"
+import { enumProperties } from "./enum.ts"
+import { getProperty } from "./get.ts"
 
 /**
  * Result of comparing properties of two objects.

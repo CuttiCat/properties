@@ -2,7 +2,7 @@
 
 import { test } from "node:test"
 import assert from "node:assert"
-import { enumProperties } from "@/functions/enum.js"
+import { enumProperties } from "#/functions/enum.ts"
 
 test("enumProperties: should enumerate simple object properties", () => {
   const obj = { name: "John", age: 30 }

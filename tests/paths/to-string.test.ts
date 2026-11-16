@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert"
-import { propertyPathToString } from "@/functions/paths/to-string.js"
+import { propertyPathToString } from "#/functions/paths/to-string.ts"
 
 test("propertyPathToString: should convert simple string path", () => {
   assert.strictEqual(propertyPathToString(["name"]), "name")

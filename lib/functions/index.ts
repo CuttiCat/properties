@@ -1,6 +1,6 @@
-export * from "./paths/index.js"
+export * from "./paths/index.ts"
 
-export * from "./diff.js"
-export * from "./enum.js"
-export * from "./get.js"
-export * from "./set.js"
+export * from "./diff.ts"
+export * from "./enum.ts"
+export * from "./get.ts"
+export * from "./set.ts"

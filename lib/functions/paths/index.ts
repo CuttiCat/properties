@@ -1,2 +1,2 @@
-export * from "./to-string.js"
-export * from "./parsing.js"
+export * from "./to-string.ts"
+export * from "./parsing.ts"
