@@ -1,101 +1,86 @@
+import { deepEqual } from "@cutticat/objects"
 import type { PropertyPath } from "@cutticat/types"
-import { enumProperties } from "./enum.ts"
-import { getProperty } from "./get.ts"
+import { getPropertyEntries } from "./enumeration.ts"
 
-/**
- * Result of comparing properties of two objects.
- *
- * Contains arrays of property paths grouped by change type.
- */
+/** Paths of the properties of two objects, by what happened to them. */
 export type PropertiesDiff = {
-  /** Paths to properties added in the new object */
+  /** Paths only the new object has. */
   added: PropertyPath[]
-  /** Paths to properties removed from the old object */
+  /** Paths only the old object has. */
   removed: PropertyPath[]
-  /** Paths to properties with changed values */
+  /** Paths both have, with different values. */
   changed: PropertyPath[]
-  /** Paths to properties with unchanged values */
+  /** Paths both have, with equal values. */
   unchanged: PropertyPath[]
 }
 
+/** A property with its path. */
+type Entry = {
+  path: PropertyPath
+  value: unknown
+}
+
 /**
- * Computes the difference between two objects by comparing their properties by path.
+ * Compares two objects property by property.
  *
- * Recursively enumerates all properties of both objects and compares their values.
- * The result contains property paths in categories:
- * - `added` — properties only in the new object
- * - `removed` — properties only in the old object
- * - `changed` — properties in both objects with different values
- * - `unchanged` — properties in both objects with the same values
+ * Takes the properties of {@link getPropertyEntries}, so `{ tags: [] }` and `{}` do not differ.
+ * Compares values by `deepEqual` from `@cutticat/objects`.
  *
- * Value comparison is strict (`===`). For objects and arrays, references are compared, not contents.
- *
- * @param oldObject — old object to compare
- * @param newObject — new object to compare
- *
- * @returns Object with the property difference
+ * @param oldObject - Object before the change.
+ * @param newObject - Object after the change.
+ * @returns The paths by category: added ones in the order of the new object, others in the order of
+ *   the old one.
  *
  * @example
- * ```ts
- * const oldUser = { name: 'John', age: 30, address: { city: 'NYC' } }
- * const newUser = {
- *   name: 'John',
- *   age: 31,
- *   address: { city: 'NYC', zip: '10001' },
- *   email: 'john@example.com'
- * }
- *
- * calculatePropertiesDiff(oldUser, newUser)
+ * ```typescript
+ * diffProperties(
+ *   { name: "John", age: 30, address: { city: "NYC" } },
+ *   { name: "John", age: 31, address: { zip: "10001" } }
+ * )
  * // {
- * //   added: [['email'], ['address', 'zip']],
- * //   removed: [],
- * //   changed: [['age']],
- * //   unchanged: [['name'], ['address', 'city']]
+ * //   added: [["address", "zip"]],
+ * //   removed: [["address", "city"]],
+ * //   changed: [["age"]],
+ * //   unchanged: [["name"]],
  * // }
  * ```
  */
-export function calculatePropertiesDiff(oldObject: object, newObject: object): PropertiesDiff {
-  const oldPaths = enumProperties(oldObject)
-  const newPaths = enumProperties(newObject)
-
-  const oldPathsSet = new Set(oldPaths.map(path => JSON.stringify(path)))
-  const newPathsSet = new Set(newPaths.map(path => JSON.stringify(path)))
-
-  const added: PropertyPath[] = []
-  const removed: PropertyPath[] = []
-  const changed: PropertyPath[] = []
-  const unchanged: PropertyPath[] = []
-
-  // Find added properties
-  for (const newPath of newPaths) {
-    const pathStr = JSON.stringify(newPath)
-    if (!oldPathsSet.has(pathStr)) added.push(newPath)
-  }
-
-  // Find removed properties
-  for (const oldPath of oldPaths) {
-    const pathStr = JSON.stringify(oldPath)
-    if (!newPathsSet.has(pathStr)) removed.push(oldPath)
-  }
-
-  // Find common properties and compare their values
-  for (const path of oldPaths) {
-    const pathStr = JSON.stringify(path)
-
-    if (newPathsSet.has(pathStr)) {
-      const oldValue = getProperty(oldObject, path)
-      const newValue = getProperty(newObject, path)
-
-      // Use strict comparison
-      if (oldValue === newValue) unchanged.push(path)
-      else changed.push(path)
-    }
-  }
+export function diffProperties(oldObject: object, newObject: object): PropertiesDiff {
+  const symbolIds = new Map<symbol, number>()
+  const oldEntries = indexEntries(oldObject)
+  const newEntries = indexEntries(newObject)
+  const common = [...oldEntries].filter(([id]) => newEntries.has(id))
+  const { changed = [], unchanged = [] } = Object.groupBy(common, ([id, { value }]) =>
+    deepEqual(value, newEntries.get(id)!.value) ? "unchanged" : "changed"
+  )
 
   return {
-    added,
-    removed,
-    changed,
-    unchanged,
+    added: toPaths([...newEntries].filter(([id]) => !oldEntries.has(id))),
+    removed: toPaths([...oldEntries].filter(([id]) => !newEntries.has(id))),
+    changed: toPaths(changed),
+    unchanged: toPaths(unchanged),
+  }
+
+  // Helpers
+
+  function indexEntries(object: object): Map<string, Entry> {
+    return new Map(getPropertyEntries(object).map(([path, value]) => [toId(path), { path, value }]))
+  }
+
+  /** Text that only equal paths share: JSON has no symbols, so each gets a number. */
+  function toId(path: Readonly<PropertyPath>): string {
+    return JSON.stringify(
+      path.map(key => {
+        if (typeof key !== "symbol") return key
+
+        const symbolId = symbolIds.get(key) ?? symbolIds.size
+        symbolIds.set(key, symbolId)
+        return { symbolId }
+      })
+    )
+  }
+
+  function toPaths(entries: readonly [string, Entry][]): PropertyPath[] {
+    return entries.map(([, { path }]) => path)
   }
 }

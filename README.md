@@ -1,6 +1,6 @@
 # @cutticat/properties
 
-Library for working with object properties by paths.
+Nested object properties by path: get, set, list, and compare.
 
 ## Contents
 
@@ -8,13 +8,17 @@ Library for working with object properties by paths.
 - [Installation](#installation)
 - [Quick start](#quick-start)
 - [API](#api)
+- [Migrating from 1.x](#migrating-from-1x)
 - [Documentation](#documentation)
 - [Requirements](#requirements)
 
 ## Overview
 
-The library provides functions for getting, setting, enumerating, and comparing object properties by
-paths (arrays of keys). Supports nested objects and arrays. Uses types from `@cutticat/types`.
+Reads, sets, lists, and compares nested properties of an object by path. A path is an array of keys,
+`["users", 0, "name"]`, so a key with a dot needs no escaping. For people and configs there is a
+string form, `users[0].name`, and functions to convert both ways.
+
+Types come from `@cutticat/types`: a path known at compile time gives the type of its value.
 
 ## Installation
 
@@ -26,58 +30,91 @@ pnpm i @cutticat/properties
 
 ```typescript
 import {
+  diffProperties,
+  formatPropertyPath,
   getProperty,
-  setProperty,
-  enumProperties,
-  calculatePropertiesDiff,
-  propertyPathToString,
+  getPropertyEntries,
+  getPropertyPaths,
   parsePropertyPath,
+  setProperty,
 } from "@cutticat/properties"
 
-const user = { name: "John", address: { city: "NYC" } }
+const user = { name: "John", tags: ["admin"], address: { city: "NYC" } }
 
 // Get
-getProperty(user, ["name"]) // "John"
 getProperty(user, ["address", "city"]) // "NYC"
+getProperty(user, ["address", "zip"]) // undefined
 
 // Set
-setProperty(user, ["age"], 30, { createMissing: true })
-setProperty(user, ["address", "zip"], "10001", { createMissing: true })
+const settings: Record<string, unknown> = {}
+setProperty(settings, ["theme", "colors", 0], "red", { createMissing: true })
+// { theme: { colors: ["red"] } }
 
-// Enumerate paths
-enumProperties(user) // [["name"], ["age"], ["address", "city"], ["address", "zip"]]
-enumProperties(user, { withValues: true }) // [[["name"], "John"], [["age"], 30], ...]
+// List
+getPropertyPaths(user) // [["name"], ["tags", 0], ["address", "city"]]
+getPropertyEntries(user) // [[["name"], "John"], [["tags", 0], "admin"], [["address", "city"], "NYC"]]
 
-// Diff between objects
-calculatePropertiesDiff({ a: 1 }, { a: 2, b: 3 })
+// Compare
+diffProperties({ a: 1 }, { a: 2, b: 3 })
 // { added: [["b"]], removed: [], changed: [["a"]], unchanged: [] }
 
-// Paths: string ↔ array
-propertyPathToString(["user", "profile", "name"]) // "user.profile.name"
-parsePropertyPath("items[0].id") // ["items", 0, "id"]
+// Path as a string
+formatPropertyPath(["users", 0, "my-key"]) // 'users[0]["my-key"]'
+parsePropertyPath("users[0].name") // ["users", 0, "name"]
 ```
 
 ## API
 
-### Functions
+### Get and set
 
-- `getProperty(object, path, throwOnMissing?)` — gets a value by path; returns `undefined` or throws
-  when missing
-- `setProperty(object, path, value, options?)` — sets a value by path; mutates the object
-- `enumProperties(object, options?)` — enumerates paths to all leaf properties; options: `basePath`,
-  `withValues`
-- `calculatePropertiesDiff(oldObject, newObject)` — computes the diff (added, removed, changed,
-  unchanged)
-- `propertyPathToString(path)` — converts a path to a string (`user.profile.name`, `items[0]`)
-- `parsePropertyPath(path)` — parses a path string into an array of keys
+- `getProperty(object, path, options?)` — the value, or `undefined` when the property is missing
+  - `throwOnMissing` — throw instead
+- `setProperty(object, path, value, options?)` — sets the value in place and returns the object.
+  Throws when the path leads through something that is not an object, unless told otherwise:
+  - `createMissing` — create missing objects: an array for a number key, a plain object for others
+  - `ignoreNonObjects` — replace primitives and functions with objects
+
+`setProperty` is safe with a path from user input: it cannot reach `Object.prototype`. When it
+throws, the object stays as it was.
+
+### List and compare
+
+- `getPropertyEntries(object)` — `[path, value]` pairs: `Object.entries` in depth
+- `getPropertyPaths(object)` — the paths alone: `Object.keys` in depth
+- `diffProperties(oldObject, newObject)` — paths by category: `added`, `removed`, `changed`,
+  `unchanged`
+
+They go into plain objects and arrays; dates, maps, and class instances are values. **Empty objects
+and arrays are not listed**, so `{ tags: [] }` and `{}` do not differ. A value replaced by an object
+is `removed`, and what is inside the object is `added`.
+
+### Path as a string
+
+- `formatPropertyPath(path)` — `users[0]["my-key"]`
+- `parsePropertyPath(path)` — the inverse; throws a `SyntaxError` with the position. Does not read
+  symbols
 
 ### Types
 
-- `PropertyPath` / `Property<T, Path>` — re-exported from `@cutticat/types`
-- `SetPropertyOptions` — `setProperty` options (`createMissing?`, `ignoreNonObjects?`)
-- `EnumPropertiesOptions` — `enumProperties` options (`basePath?`, `withValues?`)
-- `EnumPropertiesResult` — `enumProperties` result (paths or `[path, value]` tuples)
-- `PropertiesDiff` — `calculatePropertiesDiff` result (`added`, `removed`, `changed`, `unchanged`)
+- `PropertyPath`, `Property<T, Path>` — a path and the type of the value at it
+- `GetPropertyOptions`, `SetPropertyOptions`, `PropertiesDiff`
+
+## Migrating from 1.x
+
+| 1.x | 2.0 |
+| --- | --- |
+| `enumProperties(object)` | `getPropertyPaths(object)` |
+| `enumProperties(object, { withValues: true })` | `getPropertyEntries(object)` |
+| `enumProperties(object, { basePath })` | `getPropertyPaths(object).map(path => [...basePath, ...path])` |
+| `calculatePropertiesDiff` | `diffProperties` |
+| `propertyPathToString` | `formatPropertyPath` |
+| `getProperty(object, path, true)` | `getProperty(object, path, { throwOnMissing: true })` |
+
+- Array indexes in listed paths are numbers: `["tags", 0]`, not `["tags", "0"]`
+- Dates, maps, and class instances are listed as values, a shared object in every place
+- The diff compares values by `deepEqual` from `@cutticat/objects`
+- `setProperty` rejects `__proto__` and a `null` root
+- Error classes and messages changed: `TypeError`, `RangeError`, `SyntaxError`
 
 ## Documentation
 

@@ -1,79 +1,73 @@
-import type { Property, PropertyPath } from "@cutticat/types"
-import { propertyPathToString } from "./paths/to-string.ts"
+import { isObject } from "@cutticat/objects"
+import type { FullyUndefinable, Property, PropertyPath } from "@cutticat/types"
+import { createMissingError, createNotObjectError } from "#/internal/errors.ts"
 
 /**
- * Gets an object property value by path.
+ * Options for {@link getProperty}.
  *
- * Traverses the object structure along the given path and returns the value at the end.
- * If the path does not exist or an intermediate property is null/undefined or not an object,
- * returns `undefined` (unless `throwOnMissing` is `true`).
+ * @typeParam ThrowsOnMissing - Type of `throwOnMissing`; `true` takes `undefined` for a missing
+ *   property out of the result.
+ */
+export type GetPropertyOptions<ThrowsOnMissing extends boolean = boolean> = FullyUndefinable<{
+  /**
+   * Throw when the property is missing, to tell it from one that holds `undefined`. Defaults to
+   * `false`.
+   */
+  throwOnMissing: ThrowsOnMissing
+}>
+
+/**
+ * Gets a property of an object by its path.
  *
- * @template ObjectType — type of the object to extract the property from
- * @template PathType — property path (array of keys)
- * @template ThrowsOnMissing — whether to throw when the property is missing
+ * Reads inherited properties too, but does not go into primitives and functions.
  *
- * @param object — object to extract the property from
- * @param path — property path (array of keys)
- * @param throwOnMissing — when `true`, throws on missing or invalid properties.
- *                         When `false` (default), returns `undefined`.
- *
- * @returns The property value at the path or `undefined` when missing (unless `throwOnMissing` is `true`)
- *
- * @throws {Error} When `throwOnMissing` is `true` and the path is missing or invalid
+ * @typeParam ObjectType - Type of the object.
+ * @typeParam PathType - Type of the path.
+ * @typeParam ThrowsOnMissing - Whether a missing property throws.
+ * @param object - Object to read.
+ * @param path - Keys leading to the property; an empty path gives the object itself.
+ * @param options - What to do with a missing property.
+ * @returns The value, or `undefined` when there is no such property.
+ * @throws {Error} When the property is missing and `throwOnMissing` is set.
+ * @throws {TypeError} When a value on the way is not an object and `throwOnMissing` is set.
  *
  * @example
- * ```ts
- * const user = { name: 'John', address: { city: 'NYC' } }
+ * ```typescript
+ * const user = { name: "John", address: { city: "NYC" } }
  *
- * getProperty(user, ['name']) // 'John'
- * getProperty(user, ['address', 'city']) // 'NYC'
- * getProperty(user, ['age']) // undefined
- * getProperty(user, ['email'], true) // throws Error
+ * getProperty(user, ["address", "city"]) // "NYC"
+ * getProperty(user, ["age"]) // undefined
+ * getProperty(user, ["age"], { throwOnMissing: true })
+ * // Error: Property "age" is missing
  * ```
  */
 export function getProperty<
   ObjectType extends object,
-  PathType extends PropertyPath,
+  const PathType extends Readonly<PropertyPath>,
   ThrowsOnMissing extends boolean = false,
 >(
   object: ObjectType,
-  path: Readonly<PathType>,
-  throwOnMissing: ThrowsOnMissing = false as ThrowsOnMissing
+  path: PathType,
+  { throwOnMissing = false as ThrowsOnMissing }: Readonly<GetPropertyOptions<ThrowsOnMissing>> = {}
 ): ThrowsOnMissing extends true
   ? Property<ObjectType, PathType>
   : Property<ObjectType, PathType> | undefined {
-  // biome-ignore lint/suspicious/noExplicitAny: Ok here
-  let current = object as any
+  type Result = ReturnType<typeof getProperty<ObjectType, PathType, ThrowsOnMissing>>
+  let current: unknown = object
 
-  for (let i = 0; i < path.length; i++) {
-    if (current == null) {
-      if (throwOnMissing)
-        throw new Error(`Property "${propertyPathToString(path.slice(0, i + 1))}" is missing`)
-
-      // biome-ignore lint/suspicious/noExplicitAny: Ok here
-      return undefined as any
+  for (const [index, key] of path.entries()) {
+    if (!isObject(current)) {
+      if (throwOnMissing) throw createNotObjectError(path.slice(0, index), current)
+      return undefined as Result
     }
-
-    if (typeof current !== "object") {
-      if (throwOnMissing)
-        throw new Error(`Property "${propertyPathToString(path.slice(0, i + 1))}" is not an object`)
-
-      // biome-ignore lint/suspicious/noExplicitAny: Ok here
-      return undefined as any
-    }
-
-    const key = path[i]!
 
     if (!(key in current)) {
-      if (throwOnMissing)
-        throw new Error(`Property "${propertyPathToString(path.slice(0, i + 1))}" is missing`)
-
-      // biome-ignore lint/suspicious/noExplicitAny: Ok here
-      return undefined as any
+      if (throwOnMissing) throw createMissingError(path.slice(0, index + 1))
+      return undefined as Result
     }
 
     current = current[key]
   }
 
-  return current
+  return current as Result
 }

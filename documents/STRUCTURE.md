@@ -16,9 +16,14 @@ module via tsdown. Source in `lib/`, tests in `tests/`, artifacts in `dist/`.
 ## Root directory
 
 - `properties/`
-  - `lib/` — Library source code (`types.ts` re-exports `Property` / `PropertyPath` from
-    `@cutticat/types`)
-  - `tests/` — Tests
+  - `lib/` — Library source code
+    - `index.ts` — Public exports
+    - `types.ts` — `Property` and `PropertyPath` re-exported from `@cutticat/types`
+    - `functions/` — `get.ts` (getProperty), `set.ts` (setProperty), `enumeration.ts`
+      (getPropertyPaths, getPropertyEntries), `diff.ts` (diffProperties)
+      - `paths/` — `formatting.ts` (formatPropertyPath), `parsing.ts` (parsePropertyPath)
+    - `internal/` — `errors.ts` (errors of get and set), not exported
+  - `tests/` — Tests, laid out as `lib/`, with `lib/functions/` at the top level
   - `documents/` — Documentation (SCRIPTS.md, STYLE_GUIDE.md, STRUCTURE.md)
   - `dist/` — Build artifacts (generated)
   - `package.json`

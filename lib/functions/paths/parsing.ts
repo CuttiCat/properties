@@ -1,175 +1,77 @@
 import type { PropertyPath } from "@cutticat/types"
 
-const numberPatternRaw = "-?\\d+"
-const numberPatternName = "number"
-const numberPattern = `(?<${numberPatternName}>${numberPatternRaw})`
-
-const idPatternRaw = "[a-zA-Z_$][a-zA-Z0-9_$]*"
-const idPatternName = "id"
-const idPattern = `(?<${idPatternName}>${idPatternRaw})`
-
-const stringPatternRaw = "\"(?:\\\\.|[^\"])*\"|'(?:\\\\.|[^'])*'"
-const stringPatternName = "string"
-const stringPattern = `(?<${stringPatternName}>${stringPatternRaw})`
-
-const dotPatternRaw = "\\."
-const dotPatternName = "dot"
-const dotPattern = `(?<${dotPatternName}>${dotPatternRaw})`
-
-const openBracketPatternRaw = "\\["
-const openBracketPatternName = "openBracket"
-const openBracketPattern = `(?<${openBracketPatternName}>${openBracketPatternRaw})`
-
-const closeBracketPatternRaw = "\\]"
-const closeBracketPatternName = "closeBracket"
-const closeBracketPattern = `(?<${closeBracketPatternName}>${closeBracketPatternRaw})`
-
-const whitespacePatternRaw = "\\s+"
-const whitespacePatternName = "whitespace"
-const whitespacePattern = `(?<${whitespacePatternName}>${whitespacePatternRaw})`
-
-const pattern = [
-  numberPattern,
-  idPattern,
-  stringPattern,
-  dotPattern,
-  openBracketPattern,
-  closeBracketPattern,
-  whitespacePattern,
-].join("|")
-
-const regex = new RegExp(pattern, "y")
-
-type State =
-  | "initial"
-  | "expecting-id"
-  | "expecting-string-or-number"
-  | "expecting-close-bracket"
-  | "expecting-dot-or-open-bracket"
-
-type Expecting =
-  | typeof numberPatternName
-  | typeof idPatternName
-  | typeof stringPatternName
-  | typeof dotPatternName
-  | typeof openBracketPatternName
-  | typeof closeBracketPatternName
-  | typeof whitespacePatternName
+/** One key with the spaces after it: `name`, `.name`, `[0]`, `["my-key"]`, or `['my-key']`. */
+const segmentPattern =
+  /(?:(?:(?<dot>\.)\s*)?(?<identifier>[a-z_$][\w$]*)|\[\s*(?:(?<number>-?(?:0|[1-9]\d*)(?:\.\d+)?(?:e[+-]?\d+)?)|(?<string>"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'))\s*\])\s*/iy
 
 /**
- * Parses a property path string into an array of keys.
+ * Parses a property path written as in JavaScript: the inverse of `formatPropertyPath`.
  *
- * Supports dot notation for valid JavaScript identifiers
- * and bracket notation for numeric keys or invalid identifiers.
+ * Keys are ASCII identifiers after a dot, numbers in brackets, and quoted strings in brackets, in
+ * either quotes and with the escapes of JSON. Spaces around them are ignored.
  *
- * @param path — property path string
- *
- * @returns Array of keys representing the path
+ * @param path - Path to parse.
+ * @returns Keys from the root to the property; empty for a blank string.
+ * @throws {SyntaxError} When the string is not a property path; tells where it goes wrong.
  *
  * @example
- * ```ts
- * parsePropertyPath("user.name") // ["user", "name"]
- * parsePropertyPath("items[0]") // ["items", 0]
- * parsePropertyPath("user[\"my-key\"]") // ["user", "my-key"]
- * parsePropertyPath("some.object[1]") // ["some", "object", 1]
+ * ```typescript
+ * parsePropertyPath("users[0].name") // ["users", 0, "name"]
+ * parsePropertyPath('user["my-key"]') // ["user", "my-key"]
+ * parsePropertyPath("user..name")
+ * // SyntaxError: path must be like a.b[0]["c"], got "user..name", wrong from position 4
  * ```
  */
 export function parsePropertyPath(path: string): PropertyPath {
-  const result: PropertyPath = []
+  const keys: PropertyPath = []
+  let position = path.length - path.trimStart().length
 
-  let state: State = "initial"
-  let i = 0
+  while (position < path.length) {
+    segmentPattern.lastIndex = position
+    const match = segmentPattern.exec(path)
+    const { dot, identifier, number, string } = match?.groups ?? {}
 
-  while (i < path.length) {
-    regex.lastIndex = i
+    if (match == null) throw createSyntaxError()
+    // The first key goes without a dot, the others with it
+    if (identifier != null && (dot != null) !== keys.length > 0) throw createSyntaxError()
 
-    const match = regex.exec(path)
+    keys.push(identifier ?? (number != null ? Number(number) : unquote(string!)))
+    position += match[0].length
+  }
 
-    if (match == null || match.index !== i) throwInvalidPath()
+  return keys
 
-    const groups = match.groups ?? {}
-    const expecting = stateToExpecting(state)
+  // Helpers
 
-    for (const [key, value] of Object.entries(groups)) {
-      if (value == null) continue
-      if (!expecting.includes(key as Expecting)) throwInvalidPath()
-
-      const expectingKey = key as Expecting
-
-      switch (expectingKey) {
-        case "id":
-          result.push(value)
-          state = "expecting-dot-or-open-bracket"
-          break
-
-        case "dot":
-          state = "expecting-id"
-          break
-
-        case "openBracket":
-          state = "expecting-string-or-number"
-          break
-
-        case "number":
-          result.push(Number(value))
-          state = "expecting-close-bracket"
-          break
-
-        case "string":
-          result.push(JSON.parse(value))
-          state = "expecting-close-bracket"
-          break
-
-        case "closeBracket":
-          state = "expecting-dot-or-open-bracket"
-          break
-
-        case "whitespace":
-          break
-
-        default:
-          expectingKey satisfies never
-          throw new Error(`Invalid path group: ${key}`)
-      }
+  function unquote(literal: string): string {
+    try {
+      return JSON.parse(literal.startsWith("'") ? toDoubleQuotes(literal) : literal)
+    } catch (cause) {
+      // The quotes match, but an escape is wrong
+      throw createSyntaxError({ cause })
     }
-
-    i += match[0].length
   }
 
-  switch (state) {
-    case "initial":
-    case "expecting-dot-or-open-bracket":
-      break
+  /** Turns `'it\'s "ok"'` into `"it's \"ok\""`, which JSON reads. */
+  function toDoubleQuotes(literal: string): string {
+    const content = literal.slice(1, -1).replace(/\\.|"/g, part => {
+      switch (part) {
+        case '"':
+          return '\\"'
+        case "\\'":
+          return "'"
+        default:
+          return part
+      }
+    })
 
-    default:
-      throwInvalidPath()
+    return `"${content}"`
   }
 
-  return result
-
-  function throwInvalidPath(): never {
-    throw new Error(`Invalid path: ${path}`)
-  }
-}
-
-function stateToExpecting(state: State): Expecting[] {
-  switch (state) {
-    case "initial":
-      return ["id", "openBracket", "whitespace"]
-
-    case "expecting-id":
-      return ["id", "whitespace"]
-
-    case "expecting-string-or-number":
-      return ["string", "number", "whitespace"]
-
-    case "expecting-close-bracket":
-      return ["closeBracket", "whitespace"]
-
-    case "expecting-dot-or-open-bracket":
-      return ["dot", "openBracket", "whitespace"]
-
-    default:
-      return []
+  function createSyntaxError(options?: Readonly<ErrorOptions>): SyntaxError {
+    return new SyntaxError(
+      `path must be like a.b[0]["c"], got ${JSON.stringify(path)}, wrong from position ${position}`,
+      options
+    )
   }
 }

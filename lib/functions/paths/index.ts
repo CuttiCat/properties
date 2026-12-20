@@ -1,2 +1,2 @@
-export * from "./to-string.ts"
+export * from "./formatting.ts"
 export * from "./parsing.ts"

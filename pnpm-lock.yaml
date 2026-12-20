@@ -175,9 +175,12 @@ importers:
 
   .:
     dependencies:
+      '@cutticat/objects':
+        specifier: ^4.3.0
+        version: 4.3.0
       '@cutticat/types':
-        specifier: ^1.10.0
-        version: 1.10.0
+        specifier: ^2.3.0
+        version: 2.3.0
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.7
@@ -278,6 +281,10 @@ packages:
     engines: {node: '>=24.14.0'}
     hasBin: true
 
+  '@cutticat/objects@4.3.0':
+    resolution: {integrity: sha512-pma0z6mT4siPsyUrIBONx+KfMOptUgalnEja2f9XEy49qLaWIdvPj4iCJPd73Tts2qabGnaFLv/bTE5Wgu/cNA==}
+    engines: {node: '>=24.14.0'}
+
   '@cutticat/text@1.1.1':
     resolution: {integrity: sha512-bmTqUpLeb94W4XYflabq51uGeaK6yAYpdrcKN7r4epTTsQPjqVimyql+DGh3TnNDzH5Z8Tn54DzXmsCHtlfmGg==}
     engines: {node: '>=22.0.0'}
@@ -285,6 +292,10 @@ packages:
   '@cutticat/types@1.10.0':
     resolution: {integrity: sha512-0/G/qBBBLeUkYG9JUYiWt5Wsa3Z1EsdWDpJyCWWh6X8BS30Bwp0XiR/IUCayWznMTfoobk3T8gkj4kadAyE96w==}
     engines: {node: '>=22.0.0'}
+
+  '@cutticat/types@2.3.0':
+    resolution: {integrity: sha512-zabl0D5ll1jOoSlHjiYuj8U81oXQ/78ijEaY+HIuRURMpEiK9f2tCYTSWXjAW2r9eolSIO9KOL/d8e5MCZ+2Rw==}
+    engines: {node: '>=24.14.0'}
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -610,6 +621,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -887,12 +899,18 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@cutticat/objects@4.3.0':
+    dependencies:
+      '@cutticat/types': 2.3.0
+
   '@cutticat/text@1.1.1':
     dependencies:
       '@cutticat/types': 1.10.0
       safe-stable-stringify: 2.5.0
 
   '@cutticat/types@1.10.0': {}
+
+  '@cutticat/types@2.3.0': {}
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:

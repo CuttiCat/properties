@@ -4,13 +4,13 @@ import { test } from "node:test"
 import assert from "node:assert"
 import { getProperty } from "#/functions/get.ts"
 
-test("getProperty: should return property value for simple path", () => {
+test("getProperty returns property value for simple path", () => {
   const obj = { name: "John", age: 30 }
   assert.strictEqual(getProperty(obj, ["name"]), "John")
   assert.strictEqual(getProperty(obj, ["age"]), 30)
 })
 
-test("getProperty: should return nested property value", () => {
+test("getProperty returns nested property value", () => {
   const obj = {
     user: {
       profile: {
@@ -25,28 +25,28 @@ test("getProperty: should return nested property value", () => {
   assert.deepStrictEqual(getProperty(obj, ["user", "profile"]), { name: "John", age: 30 })
 })
 
-test("getProperty: should return undefined for missing property", () => {
+test("getProperty returns undefined for missing property", () => {
   const obj = { name: "John" }
   assert.strictEqual(getProperty(obj, ["age"]), undefined)
   assert.strictEqual(getProperty(obj, ["address", "city"]), undefined)
 })
 
-test("getProperty: should return undefined for null intermediate property", () => {
+test("getProperty returns undefined for null intermediate property", () => {
   const obj = { user: null }
   assert.strictEqual(getProperty(obj, ["user", "name"]), undefined)
 })
 
-test("getProperty: should return undefined for undefined intermediate property", () => {
+test("getProperty returns undefined for undefined intermediate property", () => {
   const obj = { user: undefined }
   assert.strictEqual(getProperty(obj, ["user", "name"]), undefined)
 })
 
-test("getProperty: should return undefined when intermediate property is not an object", () => {
+test("getProperty returns undefined when intermediate property is not an object", () => {
   const obj = { name: "John" }
   assert.strictEqual(getProperty(obj, ["name", "length"]), undefined)
 })
 
-test("getProperty: should handle numeric keys", () => {
+test("getProperty handles numeric keys", () => {
   const obj = {
     items: ["first", "second", "third"],
     data: {
@@ -60,17 +60,17 @@ test("getProperty: should handle numeric keys", () => {
   assert.strictEqual(getProperty(obj, ["data", 0]), "zero")
 })
 
-test("getProperty: should handle empty path", () => {
+test("getProperty handles empty path", () => {
   const obj = { name: "John" }
   assert.strictEqual(getProperty(obj, []), obj)
 })
 
-test("getProperty: should throw error when throwOnMissing is true and property is missing", () => {
+test("getProperty throws error when throwOnMissing is true and property is missing", () => {
   const obj = { name: "John" }
 
   assert.throws(
     () => {
-      getProperty(obj, ["age"], true)
+      getProperty(obj, ["age"], { throwOnMissing: true })
     },
     {
       message: 'Property "age" is missing',
@@ -78,46 +78,49 @@ test("getProperty: should throw error when throwOnMissing is true and property i
   )
 })
 
-test("getProperty: should throw error when throwOnMissing is true and intermediate property is null", () => {
+test("getProperty throws error when throwOnMissing is true and intermediate property is null", () => {
   const obj = { user: null }
 
   assert.throws(
     () => {
-      getProperty(obj, ["user", "name"], true)
+      getProperty(obj, ["user", "name"], { throwOnMissing: true })
     },
     {
-      message: 'Property "user.name" is missing',
+      name: "TypeError",
+      message: 'Property "user" must be an object, got null',
     }
   )
 })
 
-test("getProperty: should throw error when throwOnMissing is true and intermediate property is undefined", () => {
+test("getProperty throws error when throwOnMissing is true and intermediate property is undefined", () => {
   const obj = { user: undefined }
 
   assert.throws(
     () => {
-      getProperty(obj, ["user", "name"], true)
+      getProperty(obj, ["user", "name"], { throwOnMissing: true })
     },
     {
-      message: 'Property "user.name" is missing',
+      name: "TypeError",
+      message: 'Property "user" must be an object, got undefined',
     }
   )
 })
 
-test("getProperty: should throw error when throwOnMissing is true and intermediate property is not an object", () => {
+test("getProperty throws error when throwOnMissing is true and intermediate property is not an object", () => {
   const obj = { name: "John" }
 
   assert.throws(
     () => {
-      getProperty(obj, ["name", "length"], true)
+      getProperty(obj, ["name", "length"], { throwOnMissing: true })
     },
     {
-      message: 'Property "name.length" is not an object',
+      name: "TypeError",
+      message: 'Property "name" must be an object, got string',
     }
   )
 })
 
-test("getProperty: should return value when throwOnMissing is true and property exists", () => {
+test("getProperty returns value when throwOnMissing is true and property exists", () => {
   const obj = {
     user: {
       profile: {
@@ -126,10 +129,13 @@ test("getProperty: should return value when throwOnMissing is true and property 
     },
   }
 
-  assert.strictEqual(getProperty(obj, ["user", "profile", "name"], true), "John")
+  assert.strictEqual(
+    getProperty(obj, ["user", "profile", "name"], { throwOnMissing: true }),
+    "John"
+  )
 })
 
-test("getProperty: should handle complex nested structures", () => {
+test("getProperty handles complex nested structures", () => {
   const obj = {
     level1: {
       level2: {
@@ -145,7 +151,7 @@ test("getProperty: should handle complex nested structures", () => {
   assert.strictEqual(getProperty(obj, ["level1", "level2", "level3", "level4", "value"]), "deep")
 })
 
-test("getProperty: should handle arrays", () => {
+test("getProperty handles arrays", () => {
   const obj = {
     users: [
       { name: "John", age: 30 },
@@ -157,7 +163,7 @@ test("getProperty: should handle arrays", () => {
   assert.strictEqual(getProperty(obj, ["users", 1, "age"]), 25)
 })
 
-test("getProperty: should handle mixed types", () => {
+test("getProperty handles mixed types", () => {
   const obj = {
     string: "text",
     number: 42,
@@ -177,7 +183,7 @@ test("getProperty: should handle mixed types", () => {
   assert.strictEqual(getProperty(obj, ["object", "nested"]), "value")
 })
 
-test("getProperty: should handle symbol keys", () => {
+test("getProperty handles symbol keys", () => {
   const sym1 = Symbol("key1")
   const sym2 = Symbol("key2")
   const obj: any = {
@@ -191,7 +197,7 @@ test("getProperty: should handle symbol keys", () => {
   assert.strictEqual(getProperty(obj, ["nested", sym2]), "value2")
 })
 
-test("getProperty: should handle very deep nesting (10+ levels)", () => {
+test("getProperty handles very deep nesting (10+ levels)", () => {
   const obj: any = {}
   let current = obj
   const depth = 10
@@ -206,7 +212,7 @@ test("getProperty: should handle very deep nesting (10+ levels)", () => {
   assert.strictEqual(getProperty(obj, path), "deep")
 })
 
-test("getProperty: should handle large arrays", () => {
+test("getProperty handles large arrays", () => {
   // Use smaller array size for faster test execution
   const largeArray = Array.from({ length: 1000 }, (_, i) => ({ id: i, value: `item-${i}` }))
   const obj = { items: largeArray }
@@ -216,13 +222,13 @@ test("getProperty: should handle large arrays", () => {
   assert.strictEqual(getProperty(obj, ["items", 1000]), undefined)
 })
 
-test("getProperty: should handle negative array indices", () => {
+test("getProperty handles negative array indices", () => {
   const obj = { items: ["first", "second", "third"] }
   // Negative indices don't work with 'in' operator, should return undefined
   assert.strictEqual(getProperty(obj, ["items", -1]), undefined)
 })
 
-test("getProperty: should handle non-integer numeric keys in objects", () => {
+test("getProperty handles non-integer numeric keys in objects", () => {
   const obj: any = {
     data: {
       1.5: "one-point-five",
@@ -234,7 +240,7 @@ test("getProperty: should handle non-integer numeric keys in objects", () => {
   assert.strictEqual(getProperty(obj, ["data", "2.5"]), "two-point-five")
 })
 
-test("getProperty: should handle empty string keys", () => {
+test("getProperty handles empty string keys", () => {
   const obj: any = {
     "": "empty-key-value",
     nested: {
@@ -246,7 +252,7 @@ test("getProperty: should handle empty string keys", () => {
   assert.strictEqual(getProperty(obj, ["nested", ""]), "nested-empty")
 })
 
-test("getProperty: should handle keys with unicode characters", () => {
+test("getProperty handles keys with unicode characters", () => {
   const obj: any = {
     key: "value",
     "🔑": "emoji-key",
@@ -260,7 +266,7 @@ test("getProperty: should handle keys with unicode characters", () => {
   assert.strictEqual(getProperty(obj, ["nested", "中文"]), "chinese")
 })
 
-test("getProperty: should handle prototype properties", () => {
+test("getProperty handles prototype properties", () => {
   const obj = Object.create({ inherited: "inherited-value" })
   obj.own = "own-value"
 
@@ -269,7 +275,7 @@ test("getProperty: should handle prototype properties", () => {
   assert.strictEqual(getProperty(obj, ["own"]), "own-value")
 })
 
-test("getProperty: should handle Date objects", () => {
+test("getProperty handles Date objects", () => {
   const date = new Date("2024-01-01")
   const obj = { createdAt: date }
 
@@ -278,7 +284,7 @@ test("getProperty: should handle Date objects", () => {
   assert.strictEqual(typeof getProperty(obj, ["createdAt", "getTime"]), "function")
 })
 
-test("getProperty: should handle RegExp objects", () => {
+test("getProperty handles RegExp objects", () => {
   const regex = /test/g
   const obj = { pattern: regex }
 
@@ -286,7 +292,7 @@ test("getProperty: should handle RegExp objects", () => {
   assert.strictEqual(getProperty(obj, ["pattern", "source"]), "test")
 })
 
-test("getProperty: should handle functions as values", () => {
+test("getProperty handles functions as values", () => {
   const fn = () => "result"
   const obj = { method: fn }
 
@@ -294,11 +300,32 @@ test("getProperty: should handle functions as values", () => {
   assert.strictEqual(typeof getProperty(obj, ["method"]), "function")
 })
 
-test("getProperty: should handle circular references safely", () => {
+test("getProperty handles circular references safely", () => {
   const obj: any = { name: "test" }
   obj.self = obj
 
   // Should not throw, but accessing circular reference properties might be problematic
   assert.strictEqual(getProperty(obj, ["self", "name"]), "test")
   assert.strictEqual(getProperty(obj, ["self", "self", "name"]), "test")
+})
+
+test("getProperty tells a missing property from one that holds undefined", () => {
+  const obj: { name?: string | undefined } = { name: undefined }
+
+  assert.strictEqual(getProperty(obj, ["name"], { throwOnMissing: true }), undefined)
+  assert.throws(() => getProperty({}, ["name"], { throwOnMissing: true }), {
+    name: "Error",
+    message: 'Property "name" is missing',
+  })
+})
+
+test("getProperty adds undefined to the type unless it throws on missing", () => {
+  const user = { name: "John" }
+  const name: string = getProperty(user, ["name"], { throwOnMissing: true })
+  // @ts-expect-error The property may be missing.
+  const maybeName: string = getProperty(user, ["name"])
+  // @ts-expect-error An undefined option is the default.
+  const defaultName: string = getProperty(user, ["name"], { throwOnMissing: undefined })
+
+  assert.deepStrictEqual([name, maybeName, defaultName], ["John", "John", "John"])
 })

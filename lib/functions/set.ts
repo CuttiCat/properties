@@ -1,142 +1,101 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: Need any for dynamic property access */
-
+import { isObject } from "@cutticat/objects"
 import type { FullyUndefinable, Property, PropertyPath } from "@cutticat/types"
-import { propertyPathToString } from "./paths/to-string.ts"
+import { createMissingError, createNotObjectError } from "#/internal/errors.ts"
+import { formatPropertyPath } from "./paths/formatting.ts"
 
-/**
- * Options for the `setProperty` function.
- *
- * @property createMissing — when `true`, creates intermediate objects/arrays when missing.
- *                           When `false` (default), throws if intermediate properties are missing.
- * @property ignoreNonObjects — when `true`, allows overwriting primitives with objects/arrays.
- *                              When `false` (default), throws when setting properties on non-objects.
- */
+/** Options for {@link setProperty}. */
 export type SetPropertyOptions = FullyUndefinable<{
   /**
-   * When `true`, creates intermediate objects/arrays when missing.
-   * When `false` (default), throws if intermediate properties are missing.
-   *
-   * @default false
+   * Create objects in place of missing ones, `null`, and `undefined`: an array for a number key, a
+   * plain object for any other. Defaults to `false`.
    */
   createMissing: boolean
   /**
-   * When `true`, allows overwriting primitives with objects/arrays.
-   * When `false` (default), throws when setting properties on non-objects.
-   *
-   * @default false
+   * Replace primitives and functions on the way with objects, as `createMissing` does. Defaults to
+   * `false`.
    */
   ignoreNonObjects: boolean
 }>
 
 /**
- * Sets a property value on an object by path.
+ * Sets a property of an object by its path. Changes the object, but not when it throws.
  *
- * Traverses the object structure along the path and sets the value at the end.
- * Creates intermediate objects/arrays when missing (depending on options).
- * Mutates the original object.
+ * The property itself is added when missing, whatever the options. An inherited method on the way,
+ * such as `constructor`, counts as missing.
  *
- * @template ObjectType — type of the object to set the property on
- * @template PathType — property path (array of keys)
- * @template ValueType — type of the value to set
- *
- * @param object — object to set the property on (will be mutated)
- * @param path — property path (array of keys)
- * @param value — value to set at the path
- * @param options — configuration options
- *
- * @returns The object with the property set (same reference)
- *
- * @throws {Error} When `createMissing` is `false` and an intermediate property is missing
- * @throws {Error} When `ignoreNonObjects` is `false` and a property is set on a non-object
+ * @typeParam ObjectType - Type of the object.
+ * @typeParam PathType - Type of the path.
+ * @param object - Object to change.
+ * @param path - Keys leading to the property.
+ * @param value - Value to set.
+ * @param options - What to do when the path leads through something that is not an object.
+ * @returns The same object.
+ * @throws {RangeError} When the path is empty or has the key `__proto__`.
+ * @throws {Error} When an object on the way is missing and `createMissing` is not set.
+ * @throws {TypeError} When a value on the way is not an object and the options do not replace it.
  *
  * @example
- * ```ts
- * const user = { name: 'John' }
+ * ```typescript
+ * setProperty({ name: "John" }, ["name"], "Jane") // { name: "Jane" }
  *
- * setProperty(user, ['age'], 30, { createMissing: true })
- * // user = { name: 'John', age: 30 }
- *
- * setProperty(user, ['address', 'city'], 'NYC', { createMissing: true })
- * // user = { name: 'John', age: 30, address: { city: 'NYC' } }
- *
- * setProperty(user, ['tags', 0], 'vip', { createMissing: true })
- * // user = { ..., tags: ['vip'] }
+ * const settings: Record<string, unknown> = {}
+ * setProperty(settings, ["tags", 0], "vip", { createMissing: true }) // { tags: ["vip"] }
+ * setProperty(settings, ["address", "city"], "NYC")
+ * // Error: Property "address" is missing
  * ```
  */
 export function setProperty<
   ObjectType extends object,
-  PathType extends PropertyPath,
-  ValueType extends Property<ObjectType, PathType>,
+  const PathType extends Readonly<PropertyPath>,
 >(
   object: ObjectType,
-  path: Readonly<PathType>,
-  value: ValueType,
+  path: PathType,
+  value: Property<ObjectType, PathType>,
   { createMissing = false, ignoreNonObjects = false }: Readonly<SetPropertyOptions> = {}
 ): ObjectType {
-  if (path.length === 0) throwEmptyPathError()
+  // Validate
 
-  let initial: any = object
-
-  if (initial == null) {
-    if (!createMissing) throwMissingError(0)
-    initial = createContainer(path[0]!)
+  if (!isObject(object)) {
+    throw createNotObjectError([], object)
   }
 
-  let previous: any
-  let previousKey: PropertyKey | undefined
-  let current: any = initial
+  if (path.length === 0) {
+    throw new RangeError("path must have at least one key, got []")
+  }
 
-  for (let i = 0; i < path.length; i++) {
-    const currentKey = path[i]!
+  // A key may come from JSON as ["__proto__"], which turns into the same string
+  if (path.some(key => String(key) === "__proto__")) {
+    throw new RangeError(`path must not have the key "__proto__", got ${formatPropertyPath(path)}`)
+  }
 
-    if (current == null) {
-      if (!createMissing) throwMissingError(i + 1)
-      current = createContainer(currentKey)
-      if (previous != null && previousKey != null) previous[previousKey] = current
+  // Set
+
+  let parent: Record<PropertyKey, unknown> = object
+  // Below a created object everything is missing and must be created too
+  let isCreated = false
+
+  for (const [index, key] of path.slice(0, -1).entries()) {
+    const exists =
+      Object.hasOwn(parent, key) || (key in parent && typeof parent[key] !== "function")
+    const child = exists ? parent[key] : undefined
+
+    if (isObject(child)) {
+      parent = child
+      continue
     }
 
-    if (typeof current !== "object") {
-      if (!ignoreNonObjects) throwNonObjectError(i + 1)
-      current = createContainer(currentKey)
-      if (previous != null && previousKey != null) previous[previousKey] = current
+    if (!isCreated && !(child == null ? createMissing : ignoreNonObjects)) {
+      const currentPath = path.slice(0, index + 1)
+      throw exists ? createNotObjectError(currentPath, child) : createMissingError(currentPath)
     }
 
-    if (i >= path.length - 1) {
-      current[currentKey] = value
-      break
-    }
-
-    const nextKey = path[i + 1]!
-
-    if (!(currentKey in current)) {
-      if (!createMissing) throwMissingError(i + 1)
-      current[currentKey] = createContainer(nextKey)
-    }
-
-    previous = current
-    previousKey = currentKey
-    current = current[currentKey]
+    const created = (typeof path[index + 1] === "number" ? [] : {}) as Record<PropertyKey, unknown>
+    parent[key] = created
+    parent = created
+    isCreated = true
   }
 
-  return initial
+  parent[path.at(-1)!] = value
 
-  // Helpers
-
-  function throwEmptyPathError(): never {
-    throw new Error("Path cannot be empty")
-  }
-
-  function throwMissingError(pathLength: number): never {
-    throw new Error(`Property "${propertyPathToString(path.slice(0, pathLength))}" is missing`)
-  }
-
-  function throwNonObjectError(pathLength: number): never {
-    throw new Error(
-      `Property "${propertyPathToString(path.slice(0, pathLength))}" is not an object`
-    )
-  }
-
-  function createContainer(key: PropertyKey): Record<PropertyKey, unknown> | unknown[] {
-    return typeof key === "number" ? [] : {}
-  }
+  return object
 }
