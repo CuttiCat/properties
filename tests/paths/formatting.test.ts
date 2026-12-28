@@ -1,5 +1,5 @@
+import assert from "node:assert/strict"
 import { test } from "node:test"
-import assert from "node:assert"
 import { formatPropertyPath } from "#/functions/paths/formatting.ts"
 
 test("formatPropertyPath converts simple string path", () => {

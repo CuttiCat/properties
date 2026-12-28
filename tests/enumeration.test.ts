@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Need any for dynamic property access */
 
+import assert from "node:assert/strict"
 import { test } from "node:test"
-import assert from "node:assert"
 import { getPropertyEntries, getPropertyPaths } from "#/functions/enumeration.ts"
 import { setProperty } from "#/functions/set.ts"
 

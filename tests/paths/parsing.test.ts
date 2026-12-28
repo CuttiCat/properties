@@ -1,7 +1,7 @@
+import assert from "node:assert/strict"
 import { test } from "node:test"
-import assert from "node:assert"
-import { parsePropertyPath } from "#/functions/paths/parsing.ts"
 import { formatPropertyPath } from "#/functions/paths/formatting.ts"
+import { parsePropertyPath } from "#/functions/paths/parsing.ts"
 
 test("parsePropertyPath parses simple string path", () => {
   assert.deepStrictEqual(parsePropertyPath("name"), ["name"])
